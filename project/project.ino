@@ -1,15 +1,17 @@
-#include "AudioFileSourceSD_MMC.h"
-#include "AudioOutputI2S.h"
+#include "AudioFileSourceFS.h"
+#include "AudioOutputI2SNoDAC.h"
 #include "AudioGeneratorMP3.h"
 #include "SD_MMC.h"
 #include "FS.h"
 
 // Declare pointers for the MP3 generator, file source, and output.
 AudioGeneratorMP3 *mp3;
-AudioFileSourceSD_MMC *file;
+AudioFileSourceFS *file;
 AudioOutputI2S *out;
 
-const String[] songs = {"/Rick.mp3", "/Mack.mp3", "/Sloopy.mp3"};
+//10k resistor too quiet, 100o resistor has a buzz
+
+const char* songs[] = {"/Rick.mp3", "/Mack.mp3", "/Sloopy.mp3"};
 
 void setup() {
   // Start the serial communication.
@@ -21,11 +23,12 @@ void setup() {
     Serial.println("SD card mount failed!");
   }
 
-  // Open the MP3 file from the SD card. Replace "/To Alice.mp3" with your own MP3 file name.
-  file = new AudioFileSourceSD_MMC(songs[1]);
+  // Open the MP3 file from the SD card.
+  file = new AudioFileSourceFS(SD_MMC,songs[1]);
   
   // Set up the I2S output on ESP32's internal DAC.
-  out = new AudioOutputI2S(0, 1);
+  out = new AudioOutputI2SNoDAC(25);
+  out->SetGain(1.0);
   
   // Set the output to mono.
   out->SetOutputModeMono(true);
