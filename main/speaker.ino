@@ -1,8 +1,3 @@
-#include "AudioFileSourceFS.h"
-#include "AudioOutputI2SNoDAC.h"
-#include "AudioGeneratorMP3.h"
-#include "SD_MMC.h"
-#include "FS.h"
 
 // Declare pointers for the MP3 generator, file source, and output.
 AudioGeneratorMP3 *mp3;
