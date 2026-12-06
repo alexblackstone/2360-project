@@ -8,18 +8,19 @@ AudioOutputI2S *out;
 
 const char* songs[] = {"/Rick.mp3", "/Mack.mp3", "/Sloopy.mp3"};
 
-void setup() {
-  // Start the serial communication.
-  Serial.begin(115200);
+void playSong() {
+  
   delay(1000);
 
+  //move this block to setup
   // Initialize the SD card. If it fails, print an error message.
   if (!SD_MMC.begin()) {
     Serial.println("SD card mount failed!");
   }
 
+  int rand = (int) random(2);
   // Open the MP3 file from the SD card.
-  file = new AudioFileSourceFS(SD_MMC,songs[1]);
+  file = new AudioFileSourceFS(SD_MMC,songs[rand]);
   
   // Set up the I2S output on ESP32's internal DAC.
   out = new AudioOutputI2SNoDAC(25);
@@ -34,10 +35,7 @@ void setup() {
 }
 
 void loop() {
-  // If the MP3 is running, loop it. Otherwise, stop it.
-  if (mp3->isRunning()) {
-    if (!mp3->loop()) mp3->stop();
-  } 
+  
   // If the MP3 is not running, print a message and wait for 1 second.
   else {
     Serial.println("MP3 done");
