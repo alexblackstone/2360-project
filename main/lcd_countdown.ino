@@ -1,4 +1,0 @@
-void countdown(){
-  //doomsday scenario
-  
-}

@@ -44,6 +44,7 @@ void loop(){
   }
   if(alarm_set){
      alarmSet(alarm_time);
+     countdown();
   }
 }
 
