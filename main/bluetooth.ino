@@ -20,11 +20,6 @@ unsigned long lastMessageTime = 0;
 // Define the Bluetooth characteristic
 BLECharacteristic *pCharacteristic;
 
-void setup() {
-  Serial.begin(115200);      // Initialize the serial port
-  setupBLE();                // Initialize the Bluetooth BLE
-}
-
 int bluetoothTime(){
   blue_time = -1;
   while(1){
@@ -60,6 +55,8 @@ class MyCharacteristicCallbacks : public BLECharacteristicCallbacks {
     std::string value = std::string(pCharacteristic->getValue().c_str());
     if (strtol(value)) {
       blue_time = value.toInt();
+    } else if (value.toUpperCase() == "STOP"){
+      stop = true;
     }
   }
 };

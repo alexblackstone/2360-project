@@ -12,17 +12,6 @@ long lastMsg = 0;
 int value = 0;
 int wifitime;
 
-void setup() {
-  Serial.begin(115200);
-  delay(2000);
-  // default settings
-  setup_wifi();
-  client.setServer(mqtt_server, 1883);
-  client.setCallback(callback);
-
-  pinMode(buttonPin, INPUT);
-}
-
 void setup_wifi() {
   delay(10);
   // We start by connecting to a WiFi network
@@ -62,6 +51,8 @@ void callback(char* topic, byte* message, unsigned int length) {
     if (strtol(messageTemp)) {
       wifitime = messageTemp.toInt();
       Serial.println(wifitime);
+    } else if (messageTemp.toUpperCase() == "STOP"){
+      stop = true;
     } else{
       Serial.println("Error - NaN");
     }
@@ -85,13 +76,4 @@ void reconnect() {
       delay(5000);
     }
   }
-}
-
-
-//add to normal loop
-void loop() {
-  if (!client.connected()) {
-    reconnect();
-  }
-  client.loop();
 }

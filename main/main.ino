@@ -41,6 +41,8 @@ IRrecv irrecv(IR_RECEIVE_PIN);
 // Create a decode_results object
 decode_results results;
 
+//----------------STOP STGOP STOP STOP STOP
+bool stop = false;
 
 void setup(){
   // Start serial communication
@@ -57,6 +59,7 @@ void setup(){
   // Set the PWM frequency for the servo
   myServo.setPeriodHertz(50); // Standard 50Hz servo
 
+<<<<<<< Updated upstream
   //LCD SETUP
   lcd.init();// initialize the lcd 
   lcd.backlight(); // Turns on the LCD backlight.
@@ -64,9 +67,30 @@ void setup(){
   //LED SETUP
   // initialize LED for output
   pinMode(ledPin, OUTPUT);
+=======
+  //start bt
+  setupBLE();
+
+  //setup speaker sd
+  // Initialize the SD card. If it fails, print an error message.
+  if (!SD_MMC.begin()) {
+    Serial.println("SD card mount failed!");
+  }
+
+  //wifi setup
+  // default settings
+  setup_wifi();
+  client.setServer(mqtt_server, 1883);
+  client.setCallback(callback);
+>>>>>>> Stashed changes
 }
 
 void loop(){
+  stop = false;
+  if (!client.connected()) {
+    reconnect();
+  }
+  client.loop();
   // If an IR signal is received
   if (irrecv.decode(&results)) {
     String key = decodeKeyValue(results.value);
@@ -87,9 +111,14 @@ void loop(){
       alarm_set = true;
     }
   }
+  if(bluetoothTime() >=0){
+    alarm_time = blue_time;
+    alarm_set = false;
+  }
   if(alarm_set){
      alarmSet(alarm_time);
      countdown();
+     alarm_set = false;
   }
 }
 

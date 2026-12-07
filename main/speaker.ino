@@ -12,12 +12,6 @@ void playSong() {
   
   delay(1000);
 
-  //move this block to setup
-  // Initialize the SD card. If it fails, print an error message.
-  if (!SD_MMC.begin()) {
-    Serial.println("SD card mount failed!");
-  }
-
   int rand = (int) random(2);
   // Open the MP3 file from the SD card.
   file = new AudioFileSourceFS(SD_MMC,songs[rand]);
@@ -32,13 +26,4 @@ void playSong() {
   // Initialize the MP3 generator with the file and output.
   mp3 = new AudioGeneratorMP3();
   mp3->begin(file, out);
-}
-
-void loop() {
-  
-  // If the MP3 is not running, print a message and wait for 1 second.
-  else {
-    Serial.println("MP3 done");
-    delay(1000);
-  }
 }
