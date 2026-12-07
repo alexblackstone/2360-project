@@ -92,6 +92,8 @@ void setup(){
 }
 
 void loop(){
+  snooze_button = digitalRead(snoozeButtonPin);
+  
   stop = false;
   if (!client.connected()) {
     reconnect();
