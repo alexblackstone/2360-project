@@ -69,7 +69,7 @@ bool alarm_set = false;
 //---------------------SERVO---------------------
 // Servo and pin used
 Servo myServo;
-const int servoPin = 25;
+const int servoPin = 26;
 
 // Define the minimum and maximum pulse widths for the servo
 const int minPulseWidth = 500; // 0.5 ms
