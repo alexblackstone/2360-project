@@ -10,7 +10,8 @@ void countdown(){
     lcd.print("COUNT: ");
     lcd.print(count); //print count to lcd
     if(snooze_button){
-      break;
+      mp3->stop();
+      return;
     }
     delay(1000);
     count--;//decrements count

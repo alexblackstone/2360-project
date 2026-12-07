@@ -58,8 +58,7 @@ void setup(){
 
   // Set the PWM frequency for the servo
   myServo.setPeriodHertz(50); // Standard 50Hz servo
-
-<<<<<<< Updated upstream
+  
   //LCD SETUP
   lcd.init();// initialize the lcd 
   lcd.backlight(); // Turns on the LCD backlight.
@@ -67,7 +66,6 @@ void setup(){
   //LED SETUP
   // initialize LED for output
   pinMode(ledPin, OUTPUT);
-=======
   //start bt
   setupBLE();
 
@@ -82,7 +80,6 @@ void setup(){
   setup_wifi();
   client.setServer(mqtt_server, 1883);
   client.setCallback(callback);
->>>>>>> Stashed changes
 }
 
 void loop(){
