@@ -9,8 +9,11 @@
 #include <Wire.h> 
 #include <LiquidCrystal_I2C.h>
 
+//---------------------BUTTON---------------------
+const int snoozeButtonPin = 34;
+
 //---------------------LED---------------------
-const int ledPin = 16;
+const int ledPin = 36;
 
 //---------------------LCD---------------------
 LiquidCrystal_I2C lcd(0x27,16,2);  // set the LCD address to 0x27 for a 16 chars and 2 line display
@@ -66,6 +69,7 @@ void setup(){
   //LED SETUP
   // initialize LED for output
   pinMode(ledPin, OUTPUT);
+
   //start bt
   setupBLE();
 
@@ -80,6 +84,11 @@ void setup(){
   setup_wifi();
   client.setServer(mqtt_server, 1883);
   client.setCallback(callback);
+
+
+  //BUTTON SETUP
+  pinMode(snoozeButtonPin, INPUT);
+
 }
 
 void loop(){
