@@ -12,7 +12,8 @@
 #include "BLEServer.h"
 #include "BLEUtils.h"
 #include "BLE2902.h"
-
+#include <WiFi.h>
+#include <PubSubClient.h>
 
 //-------------------blue--------------
 int blue_time;
@@ -52,6 +53,7 @@ int wifitime;
 
 //---------------------BUTTON---------------------
 const int snoozeButtonPin = 34;
+bool snooze_button = false;
 
 //---------------------LED---------------------
 const int ledPin = 36;
