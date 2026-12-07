@@ -8,6 +8,47 @@
 #include <ESP32Servo.h>
 #include <Wire.h> 
 #include <LiquidCrystal_I2C.h>
+#include "BLEDevice.h"
+#include "BLEServer.h"
+#include "BLEUtils.h"
+#include "BLE2902.h"
+
+
+//-------------------blue--------------
+int blue_time;
+
+// Define the Bluetooth device name
+const char *bleName = "ESP32_Bluetooth";
+
+// Define the received text and the time of the last message
+String receivedText = "";
+unsigned long lastMessageTime = 0;
+
+// Define the UUIDs of the service and characteristics
+#define SERVICE_UUID "8785d8b3-9d23-473b-aee5-3fabe2ba9583"
+#define CHARACTERISTIC_UUID_RX "b2bcd13b-aab6-4660-92ae-40abf6941fce"
+#define CHARACTERISTIC_UUID_TX "4219d86a-d701-4fd2-bd84-04db50f70fe2"
+
+// Define the Bluetooth characteristic
+BLECharacteristic *pCharacteristic;
+
+
+
+
+//---------wifi---------------
+// Replace the next variables with your SSID/Password combination
+const char* ssid = "Registered4OSU";
+const char* password = "Vr6TUMcxT7HbWNMf";
+
+// Add your MQTT Broker address, example:
+const char* mqtt_server = "broker.hivemq.com";
+const char* unique_identifier = "Team3-esp32";
+
+WiFiClient espClient;
+PubSubClient client(espClient);
+long lastMsg = 0;
+int value = 0;
+int wifitime;
 
 //---------------------BUTTON---------------------
 const int snoozeButtonPin = 34;

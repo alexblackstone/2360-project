@@ -1,25 +1,3 @@
-#include "BLEDevice.h"
-#include "BLEServer.h"
-#include "BLEUtils.h"
-#include "BLE2902.h"
-
-int blue_time;
-
-// Define the Bluetooth device name
-const char *bleName = "ESP32_Bluetooth";
-
-// Define the received text and the time of the last message
-String receivedText = "";
-unsigned long lastMessageTime = 0;
-
-// Define the UUIDs of the service and characteristics
-#define SERVICE_UUID "8785d8b3-9d23-473b-aee5-3fabe2ba9583"
-#define CHARACTERISTIC_UUID_RX "b2bcd13b-aab6-4660-92ae-40abf6941fce"
-#define CHARACTERISTIC_UUID_TX "4219d86a-d701-4fd2-bd84-04db50f70fe2"
-
-// Define the Bluetooth characteristic
-BLECharacteristic *pCharacteristic;
-
 int bluetoothTime(){
   blue_time = -1;
   while(1){

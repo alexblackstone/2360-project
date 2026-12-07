@@ -1,17 +1,3 @@
-// Replace the next variables with your SSID/Password combination
-const char* ssid = "Registered4OSU";
-const char* password = "Vr6TUMcxT7HbWNMf";
-
-// Add your MQTT Broker address, example:
-const char* mqtt_server = "broker.hivemq.com";
-const char* unique_identifier = "Team3-esp32";
-
-WiFiClient espClient;
-PubSubClient client(espClient);
-long lastMsg = 0;
-int value = 0;
-int wifitime;
-
 void setup_wifi() {
   delay(10);
   // We start by connecting to a WiFi network
