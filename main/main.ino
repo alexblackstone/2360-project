@@ -8,6 +8,13 @@
 #include <ESP32Servo.h>
 #include <Wire.h> 
 #include <LiquidCrystal_I2C.h>
+
+//---------------------LED---------------------
+const int ledPin = 16;
+
+//---------------------LCD---------------------
+LiquidCrystal_I2C lcd(0x27,16,2);  // set the LCD address to 0x27 for a 16 chars and 2 line display
+
 //---------------------ALARM---------------------
 //time for the alarm
 int alarm_time;
@@ -49,6 +56,14 @@ void setup(){
 
   // Set the PWM frequency for the servo
   myServo.setPeriodHertz(50); // Standard 50Hz servo
+
+  //LCD SETUP
+  lcd.init();// initialize the lcd 
+  lcd.backlight(); // Turns on the LCD backlight.
+
+  //LED SETUP
+  // initialize LED for output
+  pinMode(ledPin, OUTPUT);
 }
 
 void loop(){
@@ -62,7 +77,12 @@ void loop(){
     irrecv.resume(); // Continue to receive the next signal
     Serial.println("Press the Play/Pause button to set up the alarm");
     if(key == "PLAY/PAUSE"){
-      Serial.println("Use the IR Remote to enter the time for the alarm, in minutes: ");
+      //turn on LED to make notice of the play/pause button
+      digitalWrite(ledPin, HIGH);
+      delay(1000);
+      digitalWrite(ledPin, LOW);
+      //instruct user on how to set the time
+      Serial.println("Use the IR Remote to enter the time for the alarm, in minutes. Please press the Play/Pause button when finished.");
       alarm_time = getTime();
       alarm_set = true;
     }
