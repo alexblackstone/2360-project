@@ -1,6 +1,6 @@
 //10k resistor too quiet, 100o resistor has a buzz
 
-const char* songs[] = {"/Rick.mp3", "/Mack.mp3", "/Sloopy.mp3"};
+const char* songs[] = {"/RickIntro.mp3", "RickRest.mp3"};
 
 // Stop playback. The decoder and output are kept; only the file source is freed.
 void stopSong() {
@@ -11,11 +11,14 @@ void stopSong() {
     }
 }
 
-bool playSong() {
+bool playSong(bool intro) {
   if (!sdOK || !mp3 || !out) return false;
   stopSong(); // clean up any previous song first
 
-  int pick = (int) random(3); // 0, 1 or 2
+  int pick = 1;
+  if(intro){
+    pick = 0;
+  }
   // Open the MP3 file from the SD card.
   file = new AudioFileSourceFS(SD_MMC, songs[pick]);
 

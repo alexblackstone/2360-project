@@ -37,7 +37,7 @@ class MyCharacteristicCallbacks : public NimBLECharacteristicCallbacks {
 
     // Check that every character is a digit
     bool isNumber = true;
-    for (unsigned int i = 0; i < value.length(); i++) {
+    for (int i = 0; i < value.length(); i++) {
       if (!isDigit(value[i])) {
         isNumber = false;
         break;

@@ -1,25 +1,29 @@
 // Waits for the alarm time. Returns true if the wait finished,
-// or false if it was stopped (STOP from BLE/MQTT or the POWER button).
+// or false if it was stopped (STOP from bluetooth/wifi or the POWER button from ir)
 bool alarmSet(int minutes){
   //minutes to milliseconds
-  unsigned long endTime = millis() + (unsigned long)minutes * 60000UL;
-  long lastShown = -1;  // last number of seconds drawn, so we only redraw when it changes
+  int endTime = millis() + minutes * 60000;
+  int lastShown = -1;  // last number of seconds drawn, so we only change lcd when it changes
 
   lcd.clear();
-  lcd.setCursor(0, 0); // Reset cursor to (0,0)
+  lcd.setCursor(0, 0); // reset cursor to (0,0)
   lcd.print("TIME LEFT:");
 
-  while((long)(millis() - endTime) < 0){
-    long secsLeft = (long)(endTime - millis()) / 1000;
+  while((millis() - endTime) < 0){
+    int secsLeft = (endTime - millis()) / 1000;
     if(secsLeft != lastShown){
       lastShown = secsLeft;
       lcd.setCursor(0, 1);
-      // print as MM:SS, padded so old digits get overwritten
-      char buf[17];
-      snprintf(buf, sizeof(buf), "%02ld:%02ld          ", secsLeft / 60, secsLeft % 60);
-      lcd.print(buf);
+      int hour = minutes/60;
+      int mins = minutes - (hours*60);
+      int sec = 60*(minutes - (hours*60) - mins);
+      lcd.print(hour);
+      lcd.print(":");
+      lcd.print(mins);
+      lcd.print(":"); //maybe make flash if you have time
+      lcd.print(sec);
     }
-    client.loop();        // keep wifi alive during the wait
+    client.loop(); //check wifi
     if(checkStop()){
       return false;
     }

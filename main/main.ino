@@ -23,8 +23,8 @@ bool sdOK = false;
 
 //-------------------blue--------------
 // blue_time is set by the BLE callback; blue_new says a new value is waiting
-volatile int blue_time = -1;
-volatile bool blue_new = false;
+int blue_time = -1;
+bool blue_new = false;
 
 // Define the Bluetooth device name
 const char *bleName = "ESP32_Bluetooth";
@@ -36,9 +36,6 @@ const char *bleName = "ESP32_Bluetooth";
 
 // Define the Bluetooth characteristic
 BLECharacteristic *pCharacteristic;
-
-
-
 
 //---------wifi---------------
 // Replace the next variables with your SSID/Password combination
@@ -93,7 +90,7 @@ IRrecv irrecv(IR_RECEIVE_PIN);
 decode_results results;
 
 //----------------STOP STGOP STOP STOP STOP
-volatile bool stop = false;
+bool stop = false;
 
 void setup(){
   // Start serial communication
@@ -155,14 +152,6 @@ void setup(){
 
 void loop(){
   snooze_button = digitalRead(snoozeButtonPin);
-  static unsigned long lastBeat = 0;
-  if (millis() - lastBeat > 2000) {
-    lastBeat = millis();
-    Serial.print("loop alive, free heap: ");
-    Serial.print(ESP.getFreeHeap());
-    Serial.print(", largest block: ");
-    Serial.println(ESP.getMaxAllocHeap());
-  }
   if (!client.connected()) {
     reconnect();
   }
@@ -174,7 +163,7 @@ void loop(){
       // Print the value of the signal to the serial monitor
       Serial.println(key);
     }
-    irrecv.resume(); // Continue to receive the next signal
+    irrecv.resume(); // look for next signal
     
     if(key == "PLAY/PAUSE"){
       //turn on LED to make notice of the play/pause button
@@ -187,30 +176,24 @@ void loop(){
       alarm_set = true;
     }
   }
-  // If a time arrived over Bluetooth (bluetoothTime returns -1 when nothing new)
+  // If a time arrived over bluetooth (bluetoothTime returns -1 when nothing new)
   int bt = bluetoothTime();
   if(bt >= 0){
     alarm_time = bt;
     alarm_set = true;
   }
-  // If a time arrived over MQTT
+  // If a time arrived over wifi
   if(wifi_new){
     wifi_new = false;
     alarm_time = wifitime;
     alarm_set = true;
   }
   if(alarm_set){
-     alarm_set = false;
-     Serial.print("STAGE 1: alarm set, minutes = ");
-     Serial.println(alarm_time);
-     // alarmSet returns false if the wait was stopped
-     if(alarmSet(alarm_time)){
-       Serial.println("STAGE 2: wait finished, starting countdown");
-       countdown();
-       Serial.println("STAGE 3: countdown finished");
-     } else {
-       Serial.println("Wait was stopped");
-     }
-     stop = false;
+    alarm_set = false;
+    // alarmSet returns false if the wait was stopped
+    if(alarmSet(alarm_time)){
+      countdown();
+    }
+    stop = false;
   }
 }

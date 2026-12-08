@@ -5,43 +5,38 @@ void countdown(){
     return;
   }
   //doomsday scenario
+  playSong(true); // start the song once
+
+  lcd.clear(); 
+  lcd.setCursor(0, 0); // Reset cursor to (0,0)
+  lcd.print("YOU HAVE 15");
+  lcd.setCursor(0,1);
+  lcd.print("SECONDS TO SNOOZE");
+
+  if(mp3 && mp3->isRunning()){
+    if(!mp3->loop()) mp3->stop();  // feeds the decoder; stops at end of file
+  }
+  lcd.clear();
+  lcd.setCursor(0,0);
+  
   int count = 10;
-  playSong(); // start the song once
-  while(count>0){
-    lcd.clear(); 
-    lcd.setCursor(0, 0); // Reset cursor to (0,0)
+  while(count >=0){
     lcd.print("COUNT: ");
-    lcd.print(count); //print count to lcd
-
-    // wait one second, but keep the music playing and keep checking the buttons
-    unsigned long t = millis();
-    while(millis() - t < 1000){
-      unsigned long a = millis();
-      if(mp3 && mp3->isRunning()){
-        if(!mp3->loop()) mp3->stop();  // feeds the decoder; stops at end of file
-      } else {
-        playSong();                    // song ended, start another
-      }
-      unsigned long b = millis();
-      client.loop();
-      unsigned long c = millis();
-      snooze_button = digitalRead(snoozeButtonPin); // read the button live
-      bool stopped = checkStop();
-      unsigned long d = millis();
-
-      if (d - a > 200) {
-        Serial.printf("slow pass: audio %lu ms, mqtt %lu ms, stop-check %lu ms\n", b - a, c - b, d - c);
-      }
-
-      if(snooze_button || stopped){
+    lcd.print(count);
+    int time = millis();
+    while(millis()-time<1000){
+      if(snooze_button){
         lcd.clear();
-        stopSong();
         stop = false;
         return;
       }
     }
-    count--;//decrements count
+    count--;
   }
-  stopSong();
   dropTheEgg();
+  playSong(false);
+  if(mp3 && mp3->isRunning()){
+    if(!mp3->loop()) mp3->stop();  // feeds the decoder; stops at end of file
+  }
+  lcd.clear();
 }

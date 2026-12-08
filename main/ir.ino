@@ -59,7 +59,6 @@ int getTime() {
     if (irrecv.decode(&results)) {
       String key = decodeKeyValue(results.value);
       irrecv.resume();  // ready for the next signal
-
       if (key.length() == 1 && isDigit(key[0])) {
         Serial.println(key);
         timeValue = timeValue * 10 + key.toInt();
@@ -70,7 +69,7 @@ int getTime() {
         break;
       }
     }
-    client.loop();  // keep MQTT alive while the user types
+    client.loop();  // keep wifi open
     delay(10);
   }
   return timeValue;
