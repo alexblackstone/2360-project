@@ -55,20 +55,21 @@ String decodeKeyValue(unsigned long result)
 
 int getTime() {
   int timeValue = 0;
+  lcd.clear();
+  lcd.setCursor(0,0);
   while (true) {
     if (irrecv.decode(&results)) {
       String key = decodeKeyValue(results.value);
       irrecv.resume();  // ready for the next signal
       if (key.length() == 1 && isDigit(key[0])) {
-        Serial.println(key);
         timeValue = timeValue * 10 + key.toInt();
       } else if (key == "BACKWARD") {
         timeValue = timeValue / 10;
-        Serial.println(timeValue);
       } else if (key == "PLAY/PAUSE") {
         break;
       }
     }
+    lcd.print(timeValue);
     client.loop();  // keep wifi open
     delay(10);
   }

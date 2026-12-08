@@ -19,7 +19,7 @@ void countdown(){
   lcd.clear();
   lcd.setCursor(0,0);
   
-  int count = 10;
+  int count = 5;
   while(count >=0){
     lcd.clear();
     lcd.print("COUNT: ");
