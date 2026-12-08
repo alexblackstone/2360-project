@@ -48,7 +48,7 @@ void callback(char* topic, byte* message, unsigned int length) {
     if (isNumber) {
       wifitime = messageTemp.toInt();
       wifi_new = true;
-      Serial.println(wifitime);
+      //Serial.println(wifitime);
     } else {
       messageTemp.toUpperCase();
       if (messageTemp == "STOP") {

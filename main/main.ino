@@ -182,6 +182,7 @@ void loop(){
   }
   // If a time arrived over wifi
   if(wifi_new){
+    Serial.println(wifitime);
     wifi_new = false;
     alarm_time = wifitime;
     alarm_set = true;
