@@ -33,7 +33,7 @@ void callback(char* topic, byte* message, unsigned int length) {
   // If a message is received on the topic "Team3-LED", you check if the message is either "on" or "off".
   // Changes the output state according to the message
   if (String(topic) == "Team3-TIME") {
-    Serial.print("Time from IOT: ");
+    //Serial.print("Time from IOT: ");
     messageTemp.trim();
 
     // Check that every character is a digit
@@ -43,11 +43,13 @@ void callback(char* topic, byte* message, unsigned int length) {
         isNumber = false;
         break;
       }
+      wifi_new = true;
     }
 
     if (isNumber) {
       wifitime = messageTemp.toInt();
-      wifi_new = true;
+      alarm_time = wifitime;
+      //wifi_new = true;
       //Serial.println(wifitime);
     } else {
       messageTemp.toUpperCase();
