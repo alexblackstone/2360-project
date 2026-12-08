@@ -5,4 +5,9 @@ void dropTheEgg(){
         myServo.writeMicroseconds(pulseWidth);
         delay(15);
     }
+    for (int angle = 90; angle >= 0; angle--) {
+        int pulseWidth = map(angle, 90, 0, minPulseWidth, maxPulseWidth);
+        myServo.writeMicroseconds(pulseWidth);
+        delay(15);
+    }
 }
