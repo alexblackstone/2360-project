@@ -60,15 +60,22 @@ int getTime() {
       String key = decodeKeyValue(results.value);
       irrecv.resume();  // ready for the next signal
       if (key.length() == 1 && isDigit(key[0])) {
-        Serial.println(key);
         timeValue = timeValue * 10 + key.toInt();
+        Serial.print(key);
+        Serial.print(" ");
       } else if (key == "BACKWARD") {
         timeValue = timeValue / 10;
-        Serial.println(timeValue);
       } else if (key == "PLAY/PAUSE") {
         break;
       }
     }
+    Serial.println(timeValue);
+    lcd.clear();
+    lcd.setCursor(0,0);
+    lcd.print("Current time: ");
+    lcd.print(timeValue);
+    lcd.setCursor(0,1);
+    lcd.print("Minutes");
     client.loop();  // keep wifi open
     delay(10);
   }
