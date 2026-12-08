@@ -1,8 +1,6 @@
-
-
 // Function to decode the value of the IR signal
 //Provided from Lab 5.14
-String decodeKeyValue(long result)
+String decodeKeyValue(unsigned long result)
 {
   switch(result){
     case 0xFF6897:
@@ -55,24 +53,25 @@ String decodeKeyValue(long result)
 }
 
 
-int getTime(){
-  bool loop = false;
-  int time = 0;
-  while(1){
+int getTime() {
+  int timeValue = 0;
+  while (true) {
     if (irrecv.decode(&results)) {
       String key = decodeKeyValue(results.value);
-      if(strtol(key)){
+      irrecv.resume();  // ready for the next signal
+
+      if (key.length() == 1 && isDigit(key[0])) {
         Serial.println(key);
-        time = time *10;
-        time = time + key.toInt();
-      } else if(key == "BACKWARD"){
-        time = time /10;
-        Serial.println(time);
-      } else if (key == "PLAY/PAUSE"){
+        timeValue = timeValue * 10 + key.toInt();
+      } else if (key == "BACKWARD") {
+        timeValue = timeValue / 10;
+        Serial.println(timeValue);
+      } else if (key == "PLAY/PAUSE") {
         break;
       }
-      irrecv.resume(); // Continue to receive the next signal
     }
+    client.loop();  // keep MQTT alive while the user types
+    delay(10);
   }
-  return time;
+  return timeValue;
 }

@@ -1,29 +1,30 @@
-
-// Declare pointers for the MP3 generator, file source, and output.
-AudioGeneratorMP3 *mp3;
-AudioFileSourceFS *file;
-AudioOutputI2S *out;
-
 //10k resistor too quiet, 100o resistor has a buzz
 
 const char* songs[] = {"/Rick.mp3", "/Mack.mp3", "/Sloopy.mp3"};
 
-void playSong() {
-  
-  delay(1000);
+// Stop playback. The decoder and output are kept; only the file source is freed.
+void stopSong() {
+  if (mp3 && mp3->isRunning()) mp3->stop();
+  if (file) { 
+    delete file; 
+    file = nullptr; 
+    }
+}
 
-  int rand = (int) random(2);
+bool playSong() {
+  if (!sdOK || !mp3 || !out) return false;
+  stopSong(); // clean up any previous song first
+
+  int pick = (int) random(3); // 0, 1 or 2
   // Open the MP3 file from the SD card.
-  file = new AudioFileSourceFS(SD_MMC,songs[rand]);
-  
-  // Set up the I2S output on ESP32's internal DAC.
-  out = new AudioOutputI2SNoDAC(25);
-  out->SetGain(1.0);
-  
-  // Set the output to mono.
-  out->SetOutputModeMono(true);
+  file = new AudioFileSourceFS(SD_MMC, songs[pick]);
 
   // Initialize the MP3 generator with the file and output.
-  mp3 = new AudioGeneratorMP3();
-  mp3->begin(file, out);
+  bool ok = mp3->begin(file, out);
+  if (!ok) {
+    Serial.print("Could not play ");
+    Serial.println(songs[pick]);
+    stopSong();
+  }
+  return ok;
 }

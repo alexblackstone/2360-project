@@ -8,22 +8,26 @@
 #include <ESP32Servo.h>
 #include <Wire.h> 
 #include <LiquidCrystal_I2C.h>
-#include "BLEDevice.h"
-#include "BLEServer.h"
-#include "BLEUtils.h"
-#include "BLE2902.h"
+#include <NimBLEDevice.h> //had to use nimble because built in ble was taking too much memory
 #include <WiFi.h>
 #include <PubSubClient.h>
 
+//speaker
+
+// Declare pointers for the MP3 generator, file source, and output.
+AudioGeneratorMP3 *mp3 = nullptr;
+AudioFileSourceFS *file = nullptr;
+AudioOutputI2S *out = nullptr;
+bool sdOK = false;
+
+
 //-------------------blue--------------
-int blue_time;
+// blue_time is set by the BLE callback; blue_new says a new value is waiting
+volatile int blue_time = -1;
+volatile bool blue_new = false;
 
 // Define the Bluetooth device name
 const char *bleName = "ESP32_Bluetooth";
-
-// Define the received text and the time of the last message
-String receivedText = "";
-unsigned long lastMessageTime = 0;
 
 // Define the UUIDs of the service and characteristics
 #define SERVICE_UUID "8785d8b3-9d23-473b-aee5-3fabe2ba9583"
@@ -50,13 +54,14 @@ PubSubClient client(espClient);
 long lastMsg = 0;
 int value = 0;
 int wifitime;
+bool wifi_new = false; // true when a new time arrived over MQTT
 
 //---------------------BUTTON---------------------
 const int snoozeButtonPin = 34;
 bool snooze_button = false;
 
 //---------------------LED---------------------
-const int ledPin = 36;
+const int ledPin = 32;
 
 //---------------------LCD---------------------
 LiquidCrystal_I2C lcd(0x27,16,2);  // set the LCD address to 0x27 for a 16 chars and 2 line display
@@ -79,7 +84,7 @@ const int maxPulseWidth = 2500; // 2.5 ms
 
 //---------------------IR---------------------
 // Define the IR receiver pin
-const uint16_t IR_RECEIVE_PIN = 14;
+const uint16_t IR_RECEIVE_PIN = 27;
 
 // Create an IRrecv object
 IRrecv irrecv(IR_RECEIVE_PIN);
@@ -88,11 +93,23 @@ IRrecv irrecv(IR_RECEIVE_PIN);
 decode_results results;
 
 //----------------STOP STGOP STOP STOP STOP
-bool stop = false;
+volatile bool stop = false;
 
 void setup(){
   // Start serial communication
   Serial.begin(115200);
+  delay(2000);
+
+  //songs
+  // Create the MP3 decoder and audio output FIRST, while there is plenty of free memory.
+  // They are reused for every song (never deleted).
+  mp3 = new AudioGeneratorMP3();
+  out = new AudioOutputI2SNoDAC();
+  out->SetPinout(33, 18, 25);
+  out->SetGain(1.0);
+  out->SetOutputModeMono(true);
+  Serial.print("heap after audio alloc: ");
+  Serial.println(ESP.getFreeHeap());
 
   // Start the IR receiver
   irrecv.enableIRIn();
@@ -117,8 +134,9 @@ void setup(){
   setupBLE();
 
   //setup speaker sd
-  // Initialize the SD card. If it fails, print an error message.
-  if (!SD_MMC.begin()) {
+  // Initialize the SD card. If it fails, print an error message
+  sdOK = SD_MMC.begin(); 
+  if (!sdOK) {
     Serial.println("SD card mount failed!");
   }
 
@@ -128,16 +146,23 @@ void setup(){
   client.setServer(mqtt_server, 1883);
   client.setCallback(callback);
 
-
   //BUTTON SETUP
   pinMode(snoozeButtonPin, INPUT);
 
+  Serial.println("Press the Play/Pause button to set up the alarm");
+  Serial.println("Or send time to bluetooth/Wifi");
 }
 
 void loop(){
   snooze_button = digitalRead(snoozeButtonPin);
-  
-  stop = false;
+  static unsigned long lastBeat = 0;
+  if (millis() - lastBeat > 2000) {
+    lastBeat = millis();
+    Serial.print("loop alive, free heap: ");
+    Serial.print(ESP.getFreeHeap());
+    Serial.print(", largest block: ");
+    Serial.println(ESP.getMaxAllocHeap());
+  }
   if (!client.connected()) {
     reconnect();
   }
@@ -150,7 +175,7 @@ void loop(){
       Serial.println(key);
     }
     irrecv.resume(); // Continue to receive the next signal
-    Serial.println("Press the Play/Pause button to set up the alarm");
+    
     if(key == "PLAY/PAUSE"){
       //turn on LED to make notice of the play/pause button
       digitalWrite(ledPin, HIGH);
@@ -162,14 +187,30 @@ void loop(){
       alarm_set = true;
     }
   }
-  if(bluetoothTime() >=0){
-    alarm_time = blue_time;
-    alarm_set = false;
+  // If a time arrived over Bluetooth (bluetoothTime returns -1 when nothing new)
+  int bt = bluetoothTime();
+  if(bt >= 0){
+    alarm_time = bt;
+    alarm_set = true;
+  }
+  // If a time arrived over MQTT
+  if(wifi_new){
+    wifi_new = false;
+    alarm_time = wifitime;
+    alarm_set = true;
   }
   if(alarm_set){
-     alarmSet(alarm_time);
-     countdown();
      alarm_set = false;
+     Serial.print("STAGE 1: alarm set, minutes = ");
+     Serial.println(alarm_time);
+     // alarmSet returns false if the wait was stopped
+     if(alarmSet(alarm_time)){
+       Serial.println("STAGE 2: wait finished, starting countdown");
+       countdown();
+       Serial.println("STAGE 3: countdown finished");
+     } else {
+       Serial.println("Wait was stopped");
+     }
+     stop = false;
   }
 }
-
