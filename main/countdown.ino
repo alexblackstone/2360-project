@@ -21,6 +21,7 @@ void countdown(){
   
   int count = 10;
   while(count >=0){
+    lcd.clear();
     lcd.print("COUNT: ");
     lcd.print(count);
     int time = millis();

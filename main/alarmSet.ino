@@ -14,10 +14,10 @@ bool alarmSet(int minutes){
     if(secsLeft != lastShown){
       lastShown = secsLeft;
       lcd.setCursor(0, 1);
-      int hour = minutes/60;
+      int hours = minutes/60;
       int mins = minutes - (hours*60);
       int sec = 60*(minutes - (hours*60) - mins);
-      lcd.print(hour);
+      lcd.print(hours);
       lcd.print(":");
       lcd.print(mins);
       lcd.print(":"); //maybe make flash if you have time

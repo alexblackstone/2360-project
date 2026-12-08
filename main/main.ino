@@ -105,8 +105,6 @@ void setup(){
   out->SetPinout(33, 18, 25);
   out->SetGain(1.0);
   out->SetOutputModeMono(true);
-  Serial.print("heap after audio alloc: ");
-  Serial.println(ESP.getFreeHeap());
 
   // Start the IR receiver
   irrecv.enableIRIn();
