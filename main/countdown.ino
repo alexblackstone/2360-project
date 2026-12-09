@@ -26,6 +26,7 @@ void countdown(){
     lcd.print(count);
     int time = millis();
     while(millis()-time<1000){
+      snooze_button = digitalRead(snoozeButtonPin);
       if(snooze_button){
         lcd.clear();
         stop = false;

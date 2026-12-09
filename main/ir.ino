@@ -73,9 +73,9 @@ int getTime() {
     lcd.clear();
     lcd.setCursor(0,0);
     lcd.print("Current time: ");
-    lcd.print(timeValue);
     lcd.setCursor(0,1);
-    lcd.print("Minutes");
+    lcd.print(timeValue);
+    lcd.print(" Mins");
     client.loop();  // keep wifi open
     delay(10);
   }
