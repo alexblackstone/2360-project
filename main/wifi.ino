@@ -33,7 +33,6 @@ void callback(char* topic, byte* message, unsigned int length) {
   // If a message is received on the topic "Team3-LED", you check if the message is either "on" or "off".
   // Changes the output state according to the message
   if (String(topic) == "Team3-TIME") {
-    //Serial.print("Time from IOT: ");
     messageTemp.trim();
 
     // Check that every character is a digit
